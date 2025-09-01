@@ -1,0 +1,118 @@
+#include <stdio.h>
+#include <string.h>
+
+typedef enum { POPULACAO = 1, AREA, DENSIDADE_DEMOGRAFICA, PIB, EXPECTATIVA_VIDA, NUM_ATRIBUTOS } Atributo;
+
+const char* nomes_atributos[] = { "", "Populacao", "Area", "Densidade Demografica", "PIB", "Expectativa de Vida" };
+
+typedef struct {
+    long long populacao, area, pib;
+    float densidade_demografica, expectativa_vida;
+} AtributosCarta;
+
+typedef struct {
+    char nome_pais[50];
+    AtributosCarta atributos;
+} Carta;
+
+// Protótipos das funções
+double get_val(Carta c, Atributo a);
+void exibir_tela_inicial();
+void exibir_tela_final();
+
+int main() {
+    exibir_tela_inicial(); // **(Chama a tela de início)**
+
+    // Cartas com números:
+    Carta c1 = { "Brasil", { 200, 80, 2.5f, 1800LL, 75.0f } };
+    Carta c2 = { "China", { 1400, 90, 15.0f, 17000LL, 78.0f } };
+
+    printf("*** Comparacao de Cartas ***\n");
+    printf("Carta 1: %s\nCarta 2: %s\n", c1.nome_pais, c2.nome_pais);
+
+    printf("Atributos disponiveis:\n");
+    for (int i = 1; i < NUM_ATRIBUTOS; i++) printf("%d. %s\n", i, nomes_atributos[i]);
+
+    int a1_idx, a2_idx;
+    printf("\nEscolha o PRIMEIRO atributo (1-%d): ", NUM_ATRIBUTOS - 1);
+    // Loop para garantir que a escolha do primeiro atributo seja válida:
+    while (scanf("%d", &a1_idx) != 1 || a1_idx < 1 || a1_idx >= NUM_ATRIBUTOS) {
+        printf("Opcao invalida. Tente novamente: ");
+        while (getchar() != '\n'); // Limpa o buffer de entrada
+    }
+    while (getchar() != '\n'); // Limpa o buffer após a leitura
+
+    printf("\nEscolha o SEGUNDO atributo (1-%d, diferente do primeiro): ", NUM_ATRIBUTOS - 1);
+    // Loop para garantir que a escolha do segundo atributo seja válida e diferente do primeiro:
+    while (scanf("%d", &a2_idx) != 1 || a2_idx < 1 || a2_idx >= NUM_ATRIBUTOS || a2_idx == a1_idx) {
+        printf("Opcao invalida ou atributo ja selecionado. Tente novamente: ");
+        while (getchar() != '\n'); // Limpa o buffer de entrada
+    }
+    while (getchar() != '\n'); // Limpa o buffer após a leitura
+
+    // Converte os índices escolhidos para o tipo Atributo:
+    Atributo attr1 = (Atributo)a1_idx;
+    Atributo attr2 = (Atributo)a2_idx;
+
+    // Obtém os valores dos atributos para cada carta:
+    double v1_a1 = get_val(c1, attr1), v2_a1 = get_val(c2, attr1);
+    double v1_a2 = get_val(c1, attr2), v2_a2 = get_val(c2, attr2);
+
+    printf("*** Comparacao de Cartas ***\n");
+    printf("Atributo 1: %s\nAtributo 2: %s\n", nomes_atributos[attr1], nomes_atributos[attr2]);
+    printf("\n%s vs %s\n", c1.nome_pais, c2.nome_pais);
+    printf("  %s: %.2f (C1) vs %.2f (C2)\n", nomes_atributos[attr1], v1_a1, v2_a1);
+    printf("  %s: %.2f (C1) vs %.2f (C2)\n", nomes_atributos[attr2], v1_a2, v2_a2);
+
+    double s1 = 0, s2 = 0;
+    // Lógica de pontuação: +1 ponto para quem vence o atributo
+    // Densidade Demográfica: menor valor vence; Outros: maior valor vence
+    s1 += (attr1 == DENSIDADE_DEMOGRAFICA) ? (v1_a1 < v2_a1) : (v1_a1 > v2_a1);
+    s2 += (attr1 == DENSIDADE_DEMOGRAFICA) ? (v2_a1 < v1_a1) : (v2_a1 > v1_a1);
+    s1 += (attr2 == DENSIDADE_DEMOGRAFICA) ? (v1_a2 < v2_a2) : (v1_a2 > v2_a2);
+    s2 += (attr2 == DENSIDADE_DEMOGRAFICA) ? (v2_a2 < v1_a2) : (v2_a2 > v1_a2);
+
+    printf("\nPontuacao:\n  %s: %.0f pontos\n  %s: %.0f pontos\n", c1.nome_pais, s1, c2.nome_pais, s2);
+
+    printf("\nResultado:\n");
+    if (s1 > s2) printf("A carta %s venceu!\n", c1.nome_pais);
+    else if (s2 > s1) printf("A carta %s venceu!\n", c2.nome_pais);
+    else printf("Empate!\n");
+    printf("---------------------------\n");
+
+    exibir_tela_final(); // **(Chama a tela de fim)**
+
+    return 0;
+}
+
+// Definição da função para obter o valor de um atributo específico da carta:
+double get_val(Carta c, Atributo a) {
+    switch (a) {
+        case POPULACAO: return (double)c.atributos.populacao;
+        case AREA: return (double)c.atributos.area;
+        case DENSIDADE_DEMOGRAFICA: return (double)c.atributos.densidade_demografica;
+        case PIB: return (double)c.atributos.pib;
+        case EXPECTATIVA_VIDA: return (double)c.atributos.expectativa_vida;
+        default: return 0.0; // Retorno padrão para atributo inválido
+    }
+}
+
+// Definição da tela de início:
+void exibir_tela_inicial() {
+    printf("\n***************************************\n");
+    printf("*                                     *\n");
+    printf("*        Bem-vindo ao Super Trunfo!   *\n");
+    printf("*                                     *\n");
+    printf("***************************************\n");
+    printf("\nPressione Enter para comecar...\n");
+    while (getchar() != '\n'); // Espera o usuário pressionar Enter
+}
+
+// Definição da tela de fim:
+void exibir_tela_final() {
+    printf("\n***************************************\n");
+    printf("*                                     *\n");
+    printf("*        Obrigado por jogar!          *\n");
+    printf("*                                     *\n");
+    printf("***************************************\n");
+}
